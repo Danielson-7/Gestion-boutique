@@ -95,7 +95,8 @@ public class Produit {
 
     @Override
     public String toString() {
-        return "Produit{" + "id=" + id + ", libelle=" + libelle + ", prixUnitaire=" + prixUnitaire + ", datePeremption="
+        return "Produit{" + "id=" + id + ", libelle=" + libelle 
+                + ", prixUnitaire=" + prixUnitaire + ", datePeremption="
                 + datePeremption + ", categorie=" + categorie + '}';
     }
 

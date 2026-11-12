@@ -10,6 +10,7 @@ import java.util.Objects;
  *
  * @author danielson
  */
+
 public class Categorie {
 
     private int id;
@@ -54,8 +55,8 @@ public class Categorie {
         if (getClass() != obj.getClass()) {
             return false;
         }
-        final Categorie catego = (Categorie) obj;
-        return this.id == catego.id;
+        final Categorie cat = (Categorie) obj;
+        return this.id == cat.id;
     }
 
     @Override
@@ -65,7 +66,9 @@ public class Categorie {
 
     @Override
     public String toString() {
-        return "Categorie{" + "id=" + id + ", libelle=" + libelle + ", description=" + description + '}';
+        return "Categorie{" + "id=" + id + ", libelle=" + libelle + 
+                ", description=" 
+                + description + '}';
     }
 
 }

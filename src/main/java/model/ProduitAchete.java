@@ -4,47 +4,66 @@
  */
 package model;
 
+import java.util.Objects;
 
 /**
  *
  * @author danielson
  */
-public class ProduitAchete  {
+public class ProduitAchete {
 
-	private double remise;
-	private Produit produit;
-	private Achat achat;
+    private double remise;
+    private Produit produit;
+    private Achat achat;
 
-	public ProduitAchete() {
-	}
+    public ProduitAchete() {
+    }
 
-	public double getRemise() {
-		return remise;
-	}
+    public double getRemise() {
+        return remise;
+    }
 
-	public void setRemise(double remise) {
-		this.remise = remise;
-	}
+    public void setRemise(double remise) {
+        this.remise = remise;
+    }
 
-	public Produit getProduit() {
-		return produit;
-	}
+    public Produit getProduit() {
+        return produit;
+    }
 
-	public void setProduit(Produit produit) {
-		this.produit = produit;
-	}
+    public void setProduit(Produit produit) {
+        this.produit = produit;
+    }
 
-	public Achat getAchat() {
-		return achat;
-	}
+    public Achat getAchat() {
+        return achat;
+    }
 
-	public void setAchat(Achat achat) {
-		this.achat = achat;
-	}
+    public void setAchat(Achat achat) {
+        this.achat = achat;
+    }
 
-	@Override
-	public String toString() {
-		return "ProduitAchete{" + "remise=" + remise + ", produit=" + produit + '}';
-	}
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        ProduitAchete pa = (ProduitAchete) obj;
+        return Objects.equals(produit, pa.produit) && Objects.equals(achat, pa.achat);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(produit, achat);
+    }
+
+    @Override
+    public String toString() {
+        return "ProduitAchete{" + "remise=" + remise + ", produit="
+                + produit + '}';
+    }
 
 }

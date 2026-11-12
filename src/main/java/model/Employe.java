@@ -32,7 +32,8 @@ public class Employe extends Personne {
 
 	@Override
 	public String toString() {
-		return "Employe{" + "id=" + id + ", nom='" + nom + '\'' + ", prenom='" + prenom + '\'' + ", dateNaissance="
+		return "Employe{" + "id=" + id + ", nom='" + nom + '\'' 
+                        + ", prenom='" + prenom + '\'' + ", dateNaissance="
 				+ dateNaissance + '}';
 	}
 

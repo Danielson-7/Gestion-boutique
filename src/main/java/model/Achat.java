@@ -13,6 +13,7 @@ import java.util.Objects;
  *
  * @author danielson
  */
+
 public class Achat {
 
     private long id;
@@ -115,8 +116,11 @@ public class Achat {
 
     @Override
     public String toString() {
-        return "Achat{" + "id=" + id + ", dateAchat=" + dateAchat + ", remise=" + remise + ", employe=" + employe
-                + ", client=" + client + ", produitsAchetes=" + produitsAchetes + '}';
+        return "Achat{" + "id=" + id + ", dateAchat=" + dateAchat + ", remise=" 
+                + remise + ", employe=" + employe + ", client=" + client 
+                + ", produitsAchetes=" + produitsAchetes + '}';
     }
+
+   
 
 }

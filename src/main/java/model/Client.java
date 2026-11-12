@@ -16,7 +16,8 @@ public class Client extends Personne {
 
     @Override
     public String toString() {
-        return "Client{" + "id=" + id + ", nom='" + nom + '\'' + ", prenom='" + prenom + '\'' + '}';
+        return "Client{" + "id=" + id + ", nom='" + nom + '\'' + ", prenom='"
+                + prenom + '\'' + '}';
     }
 
 }
