@@ -16,10 +16,10 @@ import model.Categorie;
 public class CategorieService {
 
     private static CategorieService instance;
-    private List<Categorie> listeCategorie;
+    private List<Categorie> liste;
 
     private CategorieService() {
-        listeCategorie = new ArrayList<>();
+        liste = new ArrayList<>();
     }
 
     public static synchronized CategorieService getInstance() {
@@ -31,63 +31,79 @@ public class CategorieService {
 
     public void ajouter(Categorie c) {
         if (c == null) {
-            throw new IllegalArgumentException("La catégorie à ajouter ne peut pas être null.");
+            throw new IllegalArgumentException("Categorie null.");
         }
-        listeCategorie.add(c);
+        this.liste.add(c);
+    }
+
+    public Categorie ajouter(int id, String libelle, String description) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("ID invalide.");
+        }
+        Categorie c = new Categorie();
+        c.setId(id);
+        c.setLibelle(libelle);
+        c.setDescription(description);
+
+        ajouter(c);
+        return c;
     }
 
     public Categorie trouver(long id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("L'identifiant de la catégorie doit être strictement supérieur à 0.");
+            throw new IllegalArgumentException("ID invalide.");
         }
-
-        for (Categorie c : listeCategorie) {
+        for (Categorie c : liste) {
             if (c.getId() == id) {
                 return c;
             }
         }
-
-        throw new NoSuchElementException("Aucune catégorie trouvée avec l'identifiant : " + id);
+        throw new NoSuchElementException("Categorie introuvable (ID: " + id + ").");
     }
 
     public void modifier(Categorie c) {
         if (c == null) {
-            throw new IllegalArgumentException("La catégorie à modifier ne peut pas être null.");
+            throw new IllegalArgumentException("Categorie null.");
         }
 
-        int index = listeCategorie.indexOf(c);
+        int index = liste.indexOf(c);
         if (index != -1) {
-            listeCategorie.set(index, c);
+            liste.set(index, c);
         } else {
-            throw new NoSuchElementException("Impossible de modifier : la catégorie avec l'ID " + c.getId() + " n'existe pas.");
+            throw new NoSuchElementException("Modification impossible (ID: " + c.getId() + ").");
         }
+    }
+
+    public void modifier(long id, String libelle,String description) {
+        Categorie c = trouver(id);
+        c.setLibelle(libelle);
+        c.setDescription(description);
     }
 
     public void supprimer(long id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("L'identifiant de la catégorie à supprimer doit être valide.");
+            throw new IllegalArgumentException("ID invalide.");
         }
 
         Categorie c = trouver(id);
-        listeCategorie.remove(c);
+        this.supprimer(c);
     }
 
     public void supprimer(Categorie c) {
         if (c == null) {
-            throw new IllegalArgumentException("La catégorie à supprimer ne peut pas être null.");
+            throw new IllegalArgumentException("Categorie null.");
         }
-
-        if (!listeCategorie.contains(c)) {
-            throw new NoSuchElementException("Impossible de supprimer : cette catégorie n'existe pas dans la liste.");
+        boolean supprime = liste.remove(c);
+        if (!supprime) {
+            throw new NoSuchElementException("Suppression impossible (ID: " + c.getId() + ").");
         }
-        listeCategorie.remove(c);
     }
 
     public int compter() {
-        return listeCategorie.size();
+        return liste.size();
     }
 
     public List<Categorie> lister() {
-        return listeCategorie;
+        return this.liste;
     }
 }

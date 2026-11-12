@@ -1,5 +1,6 @@
 
 import Service.ClientService;
+import model.Client;
 
 
 /*
@@ -12,10 +13,8 @@ import Service.ClientService;
 public class Boutique {
 
 	public static void main(String[] args) {
-		System.out.println("Hello World!");
-
-		ClientService service = ClientService.getInstance();
-		service.trouver(1);
+		
+                
 
 	}
 }

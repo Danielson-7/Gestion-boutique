@@ -16,10 +16,10 @@ import model.Client;
 public class ClientService {
 
     private static ClientService instance;
-    private List<Client> listeClient;
+    private List<Client> liste;
 
     private ClientService() {
-        listeClient = new ArrayList<>();
+        liste = new ArrayList<>();
     }
 
     public static synchronized ClientService getInstance() {
@@ -31,63 +31,82 @@ public class ClientService {
 
     public void ajouter(Client c) {
         if (c == null) {
-            throw new IllegalArgumentException("Le client à ajouter ne peut pas être null.");
+            throw new IllegalArgumentException("Client null.");
         }
-        listeClient.add(c);
+        this.liste.add(c);
+    }
+
+    public Client ajouter(long id, String nom, String prenom) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("ID invalide.");
+        }
+        Client c = new Client();
+        c.setId(id);
+        c.setNom(nom);
+        c.setPrenom(prenom);
+
+        ajouter(c);
+        return c;
     }
 
     public Client trouver(long id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("L'identifiant du client doit être strictement supérieur à 0.");
+            throw new IllegalArgumentException("ID invalide.");
         }
-
-        for (Client c : listeClient) {
+        for (Client c : liste) {
             if (c.getId() == id) {
                 return c;
             }
         }
-        
-        throw new NoSuchElementException("Aucun client trouvé avec l'identifiant : " + id);
+        throw new NoSuchElementException("Client introuvable (ID: " + id + ").");
     }
 
     public void modifier(Client c) {
         if (c == null) {
-            throw new IllegalArgumentException("Le client à modifier ne peut pas être null.");
+            throw new IllegalArgumentException("Client null.");
         }
 
-        int index = listeClient.indexOf(c);
+        int index = liste.indexOf(c);
         if (index != -1) {
-            listeClient.set(index, c);
+            liste.set(index, c);
         } else {
-            throw new NoSuchElementException("Impossible de modifier : le client avec l'ID " + c.getId() + " n'existe pas.");
+            throw new NoSuchElementException("Modification impossible (ID: " + c.getId() + ").");
         }
+    }
+
+    public void modifier(long id, String nom, String prenom) {
+        Client c = trouver(id);
+
+        c.setNom(nom);
+        c.setPrenom(prenom);
+
     }
 
     public void supprimer(long id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("L'identifiant du client à supprimer doit être valide.");
+            throw new IllegalArgumentException("ID invalide.");
         }
 
         Client c = trouver(id);
-        listeClient.remove(c);
+        this.supprimer(c);
     }
 
     public void supprimer(Client c) {
         if (c == null) {
-            throw new IllegalArgumentException("Le client à supprimer ne peut pas être null.");
+            throw new IllegalArgumentException("Client null.");
         }
 
-        if (!listeClient.contains(c)) {
-            throw new NoSuchElementException("Impossible de supprimer : ce client n'existe pas dans la liste.");
+        boolean supprime = liste.remove(c);
+        if (!supprime) {
+            throw new NoSuchElementException("Suppression impossible (ID: " + c.getId() + ").");
         }
-        listeClient.remove(c);
     }
 
     public int compter() {
-        return listeClient.size();
+        return liste.size();
     }
 
     public List<Client> lister() {
-        return listeClient;
+        return this.liste;
     }
 }
