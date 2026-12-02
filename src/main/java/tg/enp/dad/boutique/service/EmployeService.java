@@ -2,13 +2,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package Service;
+package tg.enp.dad.boutique.service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
-import model.Employe;
+import tg.enp.dad.boutique.Employe;
 
 /**
  *
@@ -36,6 +36,7 @@ public class EmployeService {
         }
         this.liste.add(e);
     }
+
     public Employe ajouter(long id, String nom, String prenom) {
         if (id <= 0) {
             throw new IllegalArgumentException("ID invalide.");
@@ -45,9 +46,8 @@ public class EmployeService {
         e.setNom(nom);
         e.setPrenom(prenom);
         e.setDateNaissance(LocalDate.MIN);
-       
 
-        ajouter(e); 
+        ajouter(e);
         return e;
     }
 
@@ -75,12 +75,13 @@ public class EmployeService {
             throw new NoSuchElementException("Modification impossible (ID: " + e.getId() + ").");
         }
     }
+
     public void modifier(long id, String nom, String prenom) {
-        Employe e = trouver(id); 
+        Employe e = trouver(id);
         e.setNom(nom);
         e.setPrenom(prenom);
         e.setDateNaissance(LocalDate.MIN);
-        
+
     }
 
     public void supprimer(long id) {

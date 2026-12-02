@@ -2,7 +2,7 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package model;
+package tg.enp.dad.boutique;
 
 import java.util.Objects;
 
@@ -10,38 +10,37 @@ import java.util.Objects;
  *
  * @author danielson
  */
+public abstract class Personne {
 
-public class Categorie {
+    protected long id;
+    protected String nom;
+    protected String prenom;
 
-    private int id;
-    private String libelle;
-    private String description;
-
-    public Categorie() {
+    public Personne() {
     }
 
-    public int getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         this.id = id;
     }
 
-    public String getLibelle() {
-        return libelle;
+    public String getNom() {
+        return nom;
     }
 
-    public void setLibelle(String libelle) {
-        this.libelle = libelle;
+    public void setNom(String nom) {
+        this.nom = nom;
     }
 
-    public String getDescription() {
-        return description;
+    public String getPrenom() {
+        return prenom;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
     }
 
     @Override
@@ -49,14 +48,16 @@ public class Categorie {
         if (this == obj) {
             return true;
         }
+
         if (obj == null) {
             return false;
         }
         if (getClass() != obj.getClass()) {
             return false;
         }
-        final Categorie cat = (Categorie) obj;
-        return this.id == cat.id;
+
+        final Personne perso = (Personne) obj;
+        return this.id == perso.id;
     }
 
     @Override
@@ -66,9 +67,8 @@ public class Categorie {
 
     @Override
     public String toString() {
-        return "Categorie{" + "id=" + id + ", libelle=" + libelle + 
-                ", description=" 
-                + description + '}';
+        return "Personne{" + "id=" + id + ", nom=" + nom + ", prenom=" 
+                + prenom + '}';
     }
 
 }

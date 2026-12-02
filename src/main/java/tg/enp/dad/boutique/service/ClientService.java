@@ -2,68 +2,68 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package Service;
+package tg.enp.dad.boutique.service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
-import model.Categorie;
+import tg.enp.dad.boutique.Client;
 
 /**
  *
  * @author danielson
  */
-public class CategorieService {
+public class ClientService {
 
-    private static CategorieService instance;
-    private List<Categorie> liste;
+    private static ClientService instance;
+    private List<Client> liste;
 
-    private CategorieService() {
+    private ClientService() {
         liste = new ArrayList<>();
     }
 
-    public static synchronized CategorieService getInstance() {
+    public static synchronized ClientService getInstance() {
         if (instance == null) {
-            instance = new CategorieService();
+            instance = new ClientService();
         }
         return instance;
     }
 
-    public void ajouter(Categorie c) {
+    public void ajouter(Client c) {
         if (c == null) {
-            throw new IllegalArgumentException("Categorie null.");
+            throw new IllegalArgumentException("Client null.");
         }
         this.liste.add(c);
     }
 
-    public Categorie ajouter(int id, String libelle, String description) {
+    public Client ajouter(long id, String nom, String prenom) {
         if (id <= 0) {
             throw new IllegalArgumentException("ID invalide.");
         }
-        Categorie c = new Categorie();
+        Client c = new Client();
         c.setId(id);
-        c.setLibelle(libelle);
-        c.setDescription(description);
+        c.setNom(nom);
+        c.setPrenom(prenom);
 
         ajouter(c);
         return c;
     }
 
-    public Categorie trouver(long id) {
+    public Client trouver(long id) {
         if (id <= 0) {
             throw new IllegalArgumentException("ID invalide.");
         }
-        for (Categorie c : liste) {
+        for (Client c : liste) {
             if (c.getId() == id) {
                 return c;
             }
         }
-        throw new NoSuchElementException("Categorie introuvable (ID: " + id + ").");
+        throw new NoSuchElementException("Client introuvable (ID: " + id + ").");
     }
 
-    public void modifier(Categorie c) {
+    public void modifier(Client c) {
         if (c == null) {
-            throw new IllegalArgumentException("Categorie null.");
+            throw new IllegalArgumentException("Client null.");
         }
 
         int index = liste.indexOf(c);
@@ -74,10 +74,12 @@ public class CategorieService {
         }
     }
 
-    public void modifier(long id, String libelle,String description) {
-        Categorie c = trouver(id);
-        c.setLibelle(libelle);
-        c.setDescription(description);
+    public void modifier(long id, String nom, String prenom) {
+        Client c = trouver(id);
+
+        c.setNom(nom);
+        c.setPrenom(prenom);
+
     }
 
     public void supprimer(long id) {
@@ -85,14 +87,15 @@ public class CategorieService {
             throw new IllegalArgumentException("ID invalide.");
         }
 
-        Categorie c = trouver(id);
+        Client c = trouver(id);
         this.supprimer(c);
     }
 
-    public void supprimer(Categorie c) {
+    public void supprimer(Client c) {
         if (c == null) {
-            throw new IllegalArgumentException("Categorie null.");
+            throw new IllegalArgumentException("Client null.");
         }
+
         boolean supprime = liste.remove(c);
         if (!supprime) {
             throw new NoSuchElementException("Suppression impossible (ID: " + c.getId() + ").");
@@ -103,7 +106,7 @@ public class CategorieService {
         return liste.size();
     }
 
-    public List<Categorie> lister() {
+    public List<Client> lister() {
         return this.liste;
     }
 }

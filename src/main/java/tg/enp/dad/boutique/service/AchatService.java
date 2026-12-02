@@ -2,14 +2,14 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package Service;
+package tg.enp.dad.boutique.service;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
-import model.Achat;
+import tg.enp.dad.boutique.Achat;
 import java.time.LocalDate;
-import model.Client;
+import tg.enp.dad.boutique.Client;
 
 /**
  *
