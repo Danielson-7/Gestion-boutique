@@ -6,7 +6,9 @@ package tg.enp.dad.boutique.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.concurrent.ConcurrentHashMap;
 import tg.enp.dad.boutique.Client;
 
 /**
@@ -16,10 +18,10 @@ import tg.enp.dad.boutique.Client;
 public class ClientService {
 
     private static ClientService instance;
-    private List<Client> liste;
+    private final Map<Long, Client> clients;
 
     private ClientService() {
-        liste = new ArrayList<>();
+        this.clients = new ConcurrentHashMap<>();
     }
 
     public static synchronized ClientService getInstance() {
@@ -29,17 +31,29 @@ public class ClientService {
         return instance;
     }
 
-    public void ajouter(Client c) {
+    private void valider(Client c) {
         if (c == null) {
-            throw new IllegalArgumentException("Client null.");
+            throw new IllegalArgumentException("Le client ne peut pas être null.");
         }
-        this.liste.add(c);
+        if (c.getId() <= 0) {
+            throw new IllegalArgumentException("ID invalide : " + c.getId());
+        }
+        if (c.getNom() == null || c.getNom().isBlank()) {
+            throw new IllegalArgumentException("Le nom du client est obligatoire.");
+        }
+        if (c.getPrenom() == null || c.getPrenom().isBlank()) {
+            throw new IllegalArgumentException("Le prénom du client est obligatoire.");
+        }
+    }
+
+    public void ajouter(Client c) {
+        valider(c);
+        if (this.clients.putIfAbsent(c.getId(), c) != null) {
+            throw new IllegalStateException("Un client existe déjà avec l'ID : " + c.getId());
+        }
     }
 
     public Client ajouter(long id, String nom, String prenom) {
-        if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
-        }
         Client c = new Client();
         c.setId(id);
         c.setNom(nom);
@@ -51,62 +65,52 @@ public class ClientService {
 
     public Client trouver(long id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
+            throw new IllegalArgumentException("ID invalide : " + id);
         }
-        for (Client c : liste) {
-            if (c.getId() == id) {
-                return c;
-            }
+        Client c = this.clients.get(id);
+        if (c == null) {
+            throw new NoSuchElementException("Client introuvable (ID: " + id + ").");
         }
-        throw new NoSuchElementException("Client introuvable (ID: " + id + ").");
+        return c;
     }
 
     public void modifier(Client c) {
-        if (c == null) {
-            throw new IllegalArgumentException("Client null.");
-        }
-
-        int index = liste.indexOf(c);
-        if (index != -1) {
-            liste.set(index, c);
-        } else {
-            throw new NoSuchElementException("Modification impossible (ID: " + c.getId() + ").");
+        valider(c);
+        if (this.clients.replace(c.getId(), c) == null) {
+            throw new NoSuchElementException("Modification impossible, client introuvable (ID: " + c.getId() + ").");
         }
     }
 
     public void modifier(long id, String nom, String prenom) {
-        Client c = trouver(id);
-
+        Client c = new Client();
+        c.setId(id);
         c.setNom(nom);
         c.setPrenom(prenom);
 
+        modifier(c);
     }
 
     public void supprimer(long id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
+            throw new IllegalArgumentException("ID invalide : " + id);
         }
-
-        Client c = trouver(id);
-        this.supprimer(c);
+        if (this.clients.remove(id) == null) {
+            throw new NoSuchElementException("Suppression impossible, client introuvable (ID: " + id + ").");
+        }
     }
 
     public void supprimer(Client c) {
         if (c == null) {
-            throw new IllegalArgumentException("Client null.");
+            throw new IllegalArgumentException("Le client ne peut pas être null.");
         }
-
-        boolean supprime = liste.remove(c);
-        if (!supprime) {
-            throw new NoSuchElementException("Suppression impossible (ID: " + c.getId() + ").");
-        }
+        supprimer(c.getId());
     }
 
     public int compter() {
-        return liste.size();
+        return this.clients.size();
     }
 
     public List<Client> lister() {
-        return this.liste;
+        return new ArrayList<>(this.clients.values());
     }
 }

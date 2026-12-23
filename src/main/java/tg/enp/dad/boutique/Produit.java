@@ -4,6 +4,8 @@
  */
 package tg.enp.dad.boutique;
 
+import jakarta.xml.bind.annotation.XmlRootElement;
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Objects;
 
@@ -11,8 +13,10 @@ import java.util.Objects;
  *
  * @author danielson
  */
-public class Produit {
+@XmlRootElement(name = "produit")
+public class Produit implements Serializable {
 
+    private static final long serialVersionUID = 1L;
     private long id;
     private String libelle;
     private double prixUnitaire;
@@ -22,12 +26,20 @@ public class Produit {
     public Produit() {
     }
 
+    public Produit(long id, String libelle, double prixUnitaire, LocalDate datePeremption, Categorie categorie) {
+        this.id = id;
+        this.libelle = libelle;
+        this.prixUnitaire = prixUnitaire;
+        this.datePeremption = datePeremption;
+        this.categorie = categorie;
+    }
+
     public boolean estPerime() {
         return estPerime(LocalDate.now());
     }
 
     public boolean estPerime(LocalDate dateReference) {
-        if (this.datePeremption == null) {
+        if (this.datePeremption == null || dateReference == null) {
             return false;
         }
         return this.datePeremption.isBefore(dateReference);
@@ -95,7 +107,7 @@ public class Produit {
 
     @Override
     public String toString() {
-        return "Produit{" + "id=" + id + ", libelle=" + libelle 
+        return "Produit{" + "id=" + id + ", libelle=" + libelle
                 + ", prixUnitaire=" + prixUnitaire + ", datePeremption="
                 + datePeremption + ", categorie=" + categorie + '}';
     }

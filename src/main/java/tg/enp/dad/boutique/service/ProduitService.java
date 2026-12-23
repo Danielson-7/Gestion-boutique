@@ -10,6 +10,8 @@ import java.util.NoSuchElementException;
 import tg.enp.dad.boutique.Produit;
 import tg.enp.dad.boutique.Categorie;
 import java.time.LocalDate;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  *
@@ -18,10 +20,11 @@ import java.time.LocalDate;
 public class ProduitService {
 
     private static ProduitService instance;
-    private List<Produit> liste;
+    private final Map<Long,Produit> produits;
+     private static long prochainId = 1L;
 
     private ProduitService() {
-        this.liste = new ArrayList<>();
+        this.produits = new ConcurrentHashMap<>();
     }
 
     public static synchronized ProduitService getInstance() {
@@ -31,18 +34,35 @@ public class ProduitService {
         return instance;
     }
 
-    public void ajouter(Produit p) {
-
+    private void valider(Produit p) {
         if (p == null) {
-            throw new IllegalArgumentException("Le produit  null.");
+            throw new IllegalArgumentException("Le produit ne peut pas être null.");
         }
-        this.liste.add(p);
+        if (p.getId() < 0) {
+            throw new IllegalArgumentException("ID invalide : " + p.getId());
+        }
+        if (p.getLibelle() == null || p.getLibelle().isBlank()) {
+            throw new IllegalArgumentException("Le libellé du produit est obligatoire.");
+        }
+        if (p.getPrixUnitaire() < 0) {
+            throw new IllegalArgumentException("Le prix unitaire ne peut pas être négatif.");
+        }
     }
+     public synchronized void ajouter(Produit p) {
+    if (p == null) {
+        throw new IllegalArgumentException("Le produit ne peut pas être null.");
+    }
+    if (p.getId() <= 0) {
+        p.setId(prochainId++);
+    }
+    valider(p);
+    if (this.produits.putIfAbsent(p.getId(), p) != null) {
+        throw new IllegalStateException("Un produit existe déjà avec l'ID : " + p.getId());
+    }
+}
+
 
     public Produit ajouter(long id, String libelle, double prixUnitaire, LocalDate datePeremption, Categorie categorie) {
-        if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
-        }
         Produit p = new Produit();
         p.setId(id);
         p.setLibelle(libelle);
@@ -55,70 +75,62 @@ public class ProduitService {
     }
 
     public Produit trouver(long id) {
-        if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
+        if (id < 0) {
+            throw new IllegalArgumentException("ID invalide : " + id);
         }
-        for (Produit p : liste) {
-            if (p.getId() == id) {
-                return p;
-            }
+        Produit p = this.produits.get(id);
+        if (p == null) {
+            throw new NoSuchElementException("Produit introuvable : " + id );
         }
-        throw new NoSuchElementException("Produit introuvable (ID: " + id + ").");
+        return p;
     }
 
     public void modifier(Produit p) {
-        if (p == null) {
-            throw new IllegalArgumentException("Produit null.");
-        }
-
-        int index = liste.indexOf(p);
-        if (index != -1) {
-            this.liste.set(index, p);
-        } else {
-            throw new NoSuchElementException("Modification impossible (ID: " + p.getId() + ").");
+        valider(p);
+        if (this.produits.replace(p.getId(), p) == null) {
+            throw new NoSuchElementException("Modification impossible : " + p.getId());
         }
     }
 
     public void modifier(long id, String libelle, double prixUnitaire, LocalDate datePeremption, Categorie categorie) {
-        Produit p = trouver(id); 
-
+        Produit p = new Produit(); 
+        p.setId(id);
         p.setLibelle(libelle);
         p.setPrixUnitaire(prixUnitaire);
         p.setDatePeremption(datePeremption);
         p.setCategorie(categorie);
         
+        modifier(p);
+        
     }
 
     public void supprimer(long id) {
-        if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
+        if (id < 0) {
+            throw new IllegalArgumentException("ID invalide : " + id);
         }
-
-        Produit p = trouver(id);
-        this.supprimer(p);
+        if (this.produits.remove(id) == null) {
+            throw new NoSuchElementException("Suppression impossible, produit introuvable (ID: " + id + ").");
+        }
     }
 
-    public void supprimer(Produit p) {
+   public void supprimer(Produit p) {
         if (p == null) {
-            throw new IllegalArgumentException("Le produit  null.");
+            throw new IllegalArgumentException("Le produit ne peut pas être null.");
         }
-        boolean supprime = liste.remove(p);
-        if (!supprime) {
-            throw new NoSuchElementException("Suppression impossible (ID: " + p.getId() + ").");
-        }
+        supprimer(p.getId());
     }
 
     public int compter() {
-        return this.liste.size();
+        return this.produits.size();
     }
 
     public List<Produit> lister() {
-        return this.liste;
+        return new ArrayList<>(this.produits.values());
     }
 
     public List<Produit> listerPerimes() {
         List<Produit> perimes = new ArrayList<>();
-        for (Produit p : liste) {
+        for (Produit p : this.produits.values()) {
             if (p.estPerime()) {
                 perimes.add(p);
             }

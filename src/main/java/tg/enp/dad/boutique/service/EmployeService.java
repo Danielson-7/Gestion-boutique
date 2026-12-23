@@ -7,20 +7,22 @@ package tg.enp.dad.boutique.service;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.concurrent.ConcurrentHashMap;
 import tg.enp.dad.boutique.Employe;
-
 /**
  *
  * @author danielson
- */
+ */  
+
 public class EmployeService {
 
     private static EmployeService instance;
-    private List<Employe> liste;
+    private final Map<Long, Employe> employes;
 
     private EmployeService() {
-        liste = new ArrayList<>();
+        this.employes = new ConcurrentHashMap<>();
     }
 
     public static synchronized EmployeService getInstance() {
@@ -30,83 +32,100 @@ public class EmployeService {
         return instance;
     }
 
-    public void ajouter(Employe e) {
+    private void valider(Employe e) {
         if (e == null) {
-            throw new IllegalArgumentException("Employe null.");
+            throw new IllegalArgumentException("L'employé ne peut pas être null.");
         }
-        this.liste.add(e);
+        if (e.getId() <= 0) {
+            throw new IllegalArgumentException("ID invalide : " + e.getId());
+        }
+        if (e.getNom() == null || e.getNom().isBlank()) {
+            throw new IllegalArgumentException("Le nom de l'employé est obligatoire.");
+        }
+        if (e.getPrenom() == null || e.getPrenom().isBlank()) {
+            throw new IllegalArgumentException("Le prénom de l'employé est obligatoire.");
+        }
+        if (e.getDateNaissance() != null && e.getDateNaissance().isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("La date de naissance ne peut pas être dans le futur.");
+        }
     }
 
-    public Employe ajouter(long id, String nom, String prenom) {
-        if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
+    public void ajouter(Employe e) {
+        valider(e);
+        if (this.employes.putIfAbsent(e.getId(), e) != null) {
+            throw new IllegalStateException("Un employé existe déjà avec l'ID : " + e.getId());
         }
+    }
+
+    public Employe ajouter(long id, String nom, String prenom, LocalDate dateNaissance) {
         Employe e = new Employe();
         e.setId(id);
         e.setNom(nom);
         e.setPrenom(prenom);
-        e.setDateNaissance(LocalDate.MIN);
+        e.setDateNaissance(dateNaissance);
 
         ajouter(e);
         return e;
     }
 
+    public Employe ajouter(long id, String nom, String prenom) {
+        return ajouter(id, nom, prenom, null);
+    }
+
     public Employe trouver(long id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
+            throw new IllegalArgumentException("ID invalide : " + id);
         }
-        for (Employe e : liste) {
-            if (e.getId() == id) {
-                return e;
-            }
+        Employe e = this.employes.get(id);
+        if (e == null) {
+            throw new NoSuchElementException("Employé introuvable (ID: " + id + ").");
         }
-        throw new NoSuchElementException("Employe introuvable (ID: " + id + ").");
+        return e;
     }
 
     public void modifier(Employe e) {
-        if (e == null) {
-            throw new IllegalArgumentException("Employe null.");
-        }
-
-        int index = liste.indexOf(e);
-        if (index != -1) {
-            this.liste.set(index, e);
-        } else {
-            throw new NoSuchElementException("Modification impossible (ID: " + e.getId() + ").");
+        valider(e);
+        if (this.employes.replace(e.getId(), e) == null) {
+            throw new NoSuchElementException("Modification impossible, employé introuvable (ID: " + e.getId() + ").");
         }
     }
 
-    public void modifier(long id, String nom, String prenom) {
-        Employe e = trouver(id);
+    public void modifier(long id, String nom, String prenom, LocalDate dateNaissance) {
+        Employe e = new Employe();
+        e.setId(id);
         e.setNom(nom);
         e.setPrenom(prenom);
-        e.setDateNaissance(LocalDate.MIN);
+        e.setDateNaissance(dateNaissance);
 
+        modifier(e);
+    }
+
+    public void modifier(long id, String nom, String prenom) {
+        Employe existant = trouver(id);
+        modifier(id, nom, prenom, existant.getDateNaissance());
     }
 
     public void supprimer(long id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
+            throw new IllegalArgumentException("ID invalide : " + id);
         }
-        Employe e = trouver(id);
-        this.supprimer(e);
+        if (this.employes.remove(id) == null) {
+            throw new NoSuchElementException("Suppression impossible, employé introuvable (ID: " + id + ").");
+        }
     }
 
     public void supprimer(Employe e) {
         if (e == null) {
-            throw new IllegalArgumentException("Employe null.");
+            throw new IllegalArgumentException("L'employé ne peut pas être null.");
         }
-        boolean supprime = liste.remove(e);
-        if (!supprime) {
-            throw new NoSuchElementException("Suppression impossible (ID: " + e.getId() + ").");
-        }
+        supprimer(e.getId());
     }
 
     public int compter() {
-        return this.liste.size();
+        return this.employes.size();
     }
 
     public List<Employe> lister() {
-        return this.liste;
+        return new ArrayList<>(this.employes.values());
     }
 }

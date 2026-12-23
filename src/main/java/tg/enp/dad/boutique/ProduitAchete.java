@@ -4,19 +4,30 @@
  */
 package tg.enp.dad.boutique;
 
+import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlTransient;
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
  *
  * @author danielson
  */
-public class ProduitAchete {
+@XmlRootElement(name = "produitAchete")
+public class ProduitAchete implements Serializable {
 
+    private static final long serialVersionUID = 1L;
     private double remise;
     private Produit produit;
     private Achat achat;
 
     public ProduitAchete() {
+    }
+
+    public ProduitAchete(double remise, Produit produit, Achat achat) {
+        this.remise = remise;
+        this.produit = produit;
+        this.achat = achat;
     }
 
     public double getRemise() {
@@ -35,6 +46,7 @@ public class ProduitAchete {
         this.produit = produit;
     }
 
+   
     public Achat getAchat() {
         return achat;
     }

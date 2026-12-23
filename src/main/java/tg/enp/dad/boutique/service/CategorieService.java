@@ -6,20 +6,23 @@ package tg.enp.dad.boutique.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.concurrent.ConcurrentHashMap;
 import tg.enp.dad.boutique.Categorie;
 
 /**
  *
  * @author danielson
- */
+ */ 
+
 public class CategorieService {
 
     private static CategorieService instance;
-    private List<Categorie> liste;
+    private final Map<Integer, Categorie> categories;
 
     private CategorieService() {
-        liste = new ArrayList<>();
+        this.categories = new ConcurrentHashMap<>();
     }
 
     public static synchronized CategorieService getInstance() {
@@ -29,17 +32,26 @@ public class CategorieService {
         return instance;
     }
 
-    public void ajouter(Categorie c) {
+    private void valider(Categorie c) {
         if (c == null) {
-            throw new IllegalArgumentException("Categorie null.");
+            throw new IllegalArgumentException("La catégorie ne peut pas être null.");
         }
-        this.liste.add(c);
+        if (c.getId() <= 0) {
+            throw new IllegalArgumentException("ID invalide : " + c.getId());
+        }
+        if (c.getLibelle() == null || c.getLibelle().isBlank()) {
+            throw new IllegalArgumentException("Le libellé de la catégorie est obligatoire.");
+        }
+    }
+
+    public void ajouter(Categorie c) {
+        valider(c);
+        if (this.categories.putIfAbsent(c.getId(), c) != null) {
+            throw new IllegalStateException("Une catégorie existe déjà avec l'ID : " + c.getId());
+        }
     }
 
     public Categorie ajouter(int id, String libelle, String description) {
-        if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
-        }
         Categorie c = new Categorie();
         c.setId(id);
         c.setLibelle(libelle);
@@ -49,61 +61,54 @@ public class CategorieService {
         return c;
     }
 
-    public Categorie trouver(long id) {
+    public Categorie trouver(int id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
+            throw new IllegalArgumentException("ID invalide : " + id);
         }
-        for (Categorie c : liste) {
-            if (c.getId() == id) {
-                return c;
-            }
+        Categorie c = this.categories.get(id);
+        if (c == null) {
+            throw new NoSuchElementException("Catégorie introuvable (ID: " + id + ").");
         }
-        throw new NoSuchElementException("Categorie introuvable (ID: " + id + ").");
+        return c;
     }
 
     public void modifier(Categorie c) {
-        if (c == null) {
-            throw new IllegalArgumentException("Categorie null.");
-        }
-
-        int index = liste.indexOf(c);
-        if (index != -1) {
-            liste.set(index, c);
-        } else {
-            throw new NoSuchElementException("Modification impossible (ID: " + c.getId() + ").");
+        valider(c);
+        if (this.categories.replace(c.getId(), c) == null) {
+            throw new NoSuchElementException("Modification impossible, catégorie introuvable (ID: " + c.getId() + ").");
         }
     }
 
-    public void modifier(long id, String libelle,String description) {
-        Categorie c = trouver(id);
+    public void modifier(int id, String libelle, String description) {
+        Categorie c = new Categorie();
+        c.setId(id);
         c.setLibelle(libelle);
         c.setDescription(description);
+
+        modifier(c);
     }
 
-    public void supprimer(long id) {
+    public void supprimer(int id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
+            throw new IllegalArgumentException("ID invalide : " + id);
         }
-
-        Categorie c = trouver(id);
-        this.supprimer(c);
+        if (this.categories.remove(id) == null) {
+            throw new NoSuchElementException("Suppression impossible, catégorie introuvable (ID: " + id + ").");
+        }
     }
 
     public void supprimer(Categorie c) {
         if (c == null) {
-            throw new IllegalArgumentException("Categorie null.");
+            throw new IllegalArgumentException("La catégorie ne peut pas être null.");
         }
-        boolean supprime = liste.remove(c);
-        if (!supprime) {
-            throw new NoSuchElementException("Suppression impossible (ID: " + c.getId() + ").");
-        }
+        supprimer(c.getId());
     }
 
     public int compter() {
-        return liste.size();
+        return this.categories.size();
     }
 
     public List<Categorie> lister() {
-        return this.liste;
+        return new ArrayList<>(this.categories.values());
     }
 }

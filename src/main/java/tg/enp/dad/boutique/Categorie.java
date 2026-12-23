@@ -4,20 +4,29 @@
  */
 package tg.enp.dad.boutique;
 
+import jakarta.xml.bind.annotation.XmlRootElement;
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
  *
  * @author danielson
  */
+@XmlRootElement(name = "categorie")
+public class Categorie implements Serializable {
 
-public class Categorie {
-
+    private static final long serialVersionUID = 1L;
     private int id;
     private String libelle;
     private String description;
 
     public Categorie() {
+    }
+
+    public Categorie(int id, String libelle, String description) {
+        this.id = id;
+        this.libelle = libelle;
+        this.description = description;
     }
 
     public int getId() {
@@ -66,9 +75,7 @@ public class Categorie {
 
     @Override
     public String toString() {
-        return "Categorie{" + "id=" + id + ", libelle=" + libelle + 
-                ", description=" 
-                + description + '}';
+        return libelle;
     }
 
 }

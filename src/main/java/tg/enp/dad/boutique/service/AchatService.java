@@ -4,11 +4,13 @@
  */
 package tg.enp.dad.boutique.service;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.concurrent.ConcurrentHashMap;
 import tg.enp.dad.boutique.Achat;
-import java.time.LocalDate;
 import tg.enp.dad.boutique.Client;
 
 /**
@@ -18,10 +20,10 @@ import tg.enp.dad.boutique.Client;
 public class AchatService {
 
     private static AchatService instance;
-    private List<Achat> liste;
+    private final Map<Long, Achat> achats;
 
     private AchatService() {
-        liste = new ArrayList<>();
+        this.achats = new ConcurrentHashMap<>();
     }
 
     public static synchronized AchatService getInstance() {
@@ -31,17 +33,29 @@ public class AchatService {
         return instance;
     }
 
-    public void ajouter(Achat a) {
+    private void valider(Achat a) {
         if (a == null) {
-            throw new IllegalArgumentException("Achat null.");
+            throw new IllegalArgumentException("L'achat ne peut pas être null.");
         }
-        this.liste.add(a);
+        if (a.getId() <= 0) {
+            throw new IllegalArgumentException("ID invalide : " + a.getId());
+        }
+        if (a.getDateAchat() == null) {
+            throw new IllegalArgumentException("La date d'achat est obligatoire.");
+        }
+        if (a.getClient() == null) {
+            throw new IllegalArgumentException("Le client est obligatoire pour un achat.");
+        }
+    }
+
+    public void ajouter(Achat a) {
+        valider(a);
+        if (this.achats.putIfAbsent(a.getId(), a) != null) {
+            throw new IllegalStateException("Un achat existe déjà avec l'ID : " + a.getId());
+        }
     }
 
     public Achat ajouter(long id, LocalDate dateAchat, Client client) {
-        if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
-        }
         Achat a = new Achat();
         a.setId(id);
         a.setDateAchat(dateAchat);
@@ -53,60 +67,52 @@ public class AchatService {
 
     public Achat trouver(long id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
+            throw new IllegalArgumentException("ID invalide : " + id);
         }
-        for (Achat a : liste) {
-            if (a.getId() == id) {
-                return a;
-            }
+        Achat a = this.achats.get(id);
+        if (a == null) {
+            throw new NoSuchElementException("Achat introuvable (ID: " + id + ").");
         }
-        throw new NoSuchElementException("Achat introuvable (ID: " + id + ").");
+        return a;
     }
 
     public void modifier(Achat a) {
-        if (a == null) {
-            throw new IllegalArgumentException("Achat null.");
-        }
-
-        int index = liste.indexOf(a);
-        if (index != -1) {
-            liste.set(index, a);
-        } else {
-            throw new NoSuchElementException("Modification impossible (ID: " + a.getId() + ").");
+        valider(a);
+        if (this.achats.replace(a.getId(), a) == null) {
+            throw new NoSuchElementException("Modification impossible, achat introuvable (ID: " + a.getId() + ").");
         }
     }
 
     public void modifier(long id, LocalDate dateAchat, Client client) {
-        Achat a = trouver(id);
+        Achat a = new Achat();
+        a.setId(id);
         a.setDateAchat(dateAchat);
         a.setClient(client);
+
+        modifier(a);
     }
 
     public void supprimer(long id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("ID invalide.");
+            throw new IllegalArgumentException("ID invalide : " + id);
         }
-
-        Achat a = trouver(id);
-        this.supprimer(a);
+        if (this.achats.remove(id) == null) {
+            throw new NoSuchElementException("Suppression impossible, achat introuvable (ID: " + id + ").");
+        }
     }
 
     public void supprimer(Achat a) {
         if (a == null) {
-            throw new IllegalArgumentException("Achat null.");
+            throw new IllegalArgumentException("L'achat ne peut pas être null.");
         }
-
-        boolean supprime = liste.remove(a);
-        if (!supprime) {
-            throw new NoSuchElementException("Suppression impossible (ID: " + a.getId() + ").");
-        }
+        supprimer(a.getId());
     }
 
     public int compter() {
-        return liste.size();
+        return this.achats.size();
     }
 
     public List<Achat> lister() {
-        return this.liste;
+        return new ArrayList<>(this.achats.values());
     }
 }

@@ -4,19 +4,27 @@
  */
 package tg.enp.dad.boutique;
 
+import java.io.Serializable;
 import java.util.Objects;
 
 /**
  *
  * @author danielson
  */
-public abstract class Personne {
+public abstract class Personne implements Serializable {
 
+    private static final long serialVersionUID = 1L;
     protected long id;
     protected String nom;
     protected String prenom;
 
     public Personne() {
+    }
+
+    public Personne(long id, String nom, String prenom) {
+        this.id = id;
+        this.nom = nom;
+        this.prenom = prenom;
     }
 
     public long getId() {
@@ -67,7 +75,7 @@ public abstract class Personne {
 
     @Override
     public String toString() {
-        return "Personne{" + "id=" + id + ", nom=" + nom + ", prenom=" 
+        return "Personne{" + "id=" + id + ", nom=" + nom + ", prenom="
                 + prenom + '}';
     }
 

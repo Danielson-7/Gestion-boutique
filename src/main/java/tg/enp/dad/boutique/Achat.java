@@ -4,6 +4,9 @@
  */
 package tg.enp.dad.boutique;
 
+import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlTransient;
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,26 +14,38 @@ import java.util.Objects;
 
 /**
  *
- * @author danielson
+ * @author dathub
  */
+@XmlRootElement
+public class Achat implements Serializable {
 
-public class Achat {
-
+    private static final long serialVersionUID = 1L;
     private long id;
     private LocalDate dateAchat;
     private double remise;
     private Employe employe;
     private Client client;
-    private List<ProduitAchete> produitsAchetes = new ArrayList<>();
+    private List<ProduitAchete> listePa = new ArrayList<>();
 
     public Achat() {
     }
 
+    public Achat(long id, LocalDate dateAchat, double remise, Employe employe, Client client, List<ProduitAchete> listePa) {
+        this.id = id;
+        this.dateAchat = dateAchat;
+        this.remise = remise;
+        this.employe = employe;
+        this.client = client;
+        this.listePa = listePa;
+    }
+
     public double getRemiseTotale() {
         double totalRemise = this.remise;
-        if (produitsAchetes != null) {
-            for (ProduitAchete pa : produitsAchetes) {
-                totalRemise += pa.getRemise();
+        if (listePa != null) {
+            for (ProduitAchete pa : listePa) {
+                if (pa != null) {
+                    totalRemise += pa.getRemise();
+                }
             }
         }
         return totalRemise;
@@ -38,9 +53,11 @@ public class Achat {
 
     public double getTotalPayer() {
         double total = 0.0;
-        if (produitsAchetes != null) {
-            for (ProduitAchete pa : produitsAchetes) {
-                total += pa.getProduit().getPrixUnitaire();
+        if (listePa != null) {
+            for (ProduitAchete pa : listePa) {
+                if (pa != null && pa.getProduit() != null) {
+                    total += pa.getProduit().getPrixUnitaire();
+                }
             }
         }
         return total - this.getRemiseTotale();
@@ -86,12 +103,13 @@ public class Achat {
         this.client = client;
     }
 
+    @XmlTransient
     public List<ProduitAchete> getProduitsAchetes() {
-        return produitsAchetes;
+        return this.listePa;
     }
 
     public void setProduitsAchetes(List<ProduitAchete> produitsAchetes) {
-        this.produitsAchetes = produitsAchetes;
+        this.listePa = produitsAchetes;
     }
 
     @Override
@@ -116,11 +134,9 @@ public class Achat {
 
     @Override
     public String toString() {
-        return "Achat{" + "id=" + id + ", dateAchat=" + dateAchat + ", remise=" 
-                + remise + ", employe=" + employe + ", client=" + client 
-                + ", produitsAchetes=" + produitsAchetes + '}';
+        return "Achat{" + "id=" + id + ", dateAchat=" + dateAchat + ", remise="
+                + remise + ", employe=" + employe + ", client=" + client
+                + ", produitsAchetes=" + listePa + '}';
     }
-
-   
 
 }

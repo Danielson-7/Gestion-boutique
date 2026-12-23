@@ -4,11 +4,16 @@
  */
 package tg.enp.dad.boutique;
 
+import jakarta.xml.bind.annotation.XmlRootElement;
+
 /**
  *
  * @author danielson
  */
+@XmlRootElement(name = "client")
 public class Client extends Personne {
+
+    private static final long serialVersionUID = 1L;
 
     public Client() {
         super();
