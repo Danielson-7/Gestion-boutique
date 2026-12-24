@@ -15,14 +15,20 @@ import tg.enp.dad.boutique.client.rs.MeteoClient;
 public class MeteoController {
 
     private final MeteoClient client = new MeteoClient();
-    private static final Pattern TEMP_PATTERN = Pattern.compile("\"temperature\":([0-9.-]+)");
+    private static final Pattern TEMP_PATTERN =
+            Pattern.compile("\"(?:temperature(?:_2m)?|temp)\"\\s*:\\s*([0-9.-]+)");
 
     public String obtenirMeteoAffichee() {
         try {
-            String json = client.recupererMeteoBrute();
+            String[] loc = client.recupererLocalisation();
+            String ville = loc[0];
+            String lat = loc[1];
+            String lon = loc[2];
+
+            String json = client.recupererMeteoBrute(lat, lon);
             Matcher matcher = TEMP_PATTERN.matcher(json);
             if (matcher.find()) {
-                return "Lomé : " + matcher.group(1) + " °C";
+                return ville + " : " + matcher.group(1) + " °C";
             }
             return "Météo indisponible";
         } catch (Exception e) {
@@ -30,3 +36,4 @@ public class MeteoController {
         }
     }
 }
+

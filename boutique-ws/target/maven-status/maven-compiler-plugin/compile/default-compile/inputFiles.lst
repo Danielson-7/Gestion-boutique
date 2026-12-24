@@ -1,8 +1,8 @@
-/home/dathub/NetBeansProjects/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/AppConfiguration.java
-/home/dathub/NetBeansProjects/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/AppExceptionMapper.java
-/home/dathub/NetBeansProjects/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/AchatResource.java
-/home/dathub/NetBeansProjects/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/CategorieResource.java
-/home/dathub/NetBeansProjects/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/ClientResource.java
-/home/dathub/NetBeansProjects/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/EmployeResource.java
-/home/dathub/NetBeansProjects/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/ProduitAcheteResource.java
-/home/dathub/NetBeansProjects/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/ProduitResource.java
+/home/dathub/NetBeansProjects/Gestion-boutique/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/AppConfiguration.java
+/home/dathub/NetBeansProjects/Gestion-boutique/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/AppExceptionMapper.java
+/home/dathub/NetBeansProjects/Gestion-boutique/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/AchatResource.java
+/home/dathub/NetBeansProjects/Gestion-boutique/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/CategorieResource.java
+/home/dathub/NetBeansProjects/Gestion-boutique/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/ClientResource.java
+/home/dathub/NetBeansProjects/Gestion-boutique/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/EmployeResource.java
+/home/dathub/NetBeansProjects/Gestion-boutique/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/ProduitAcheteResource.java
+/home/dathub/NetBeansProjects/Gestion-boutique/boutique-ws/src/main/java/tg/enp/dad/boutique/ws/resources/ProduitResource.java

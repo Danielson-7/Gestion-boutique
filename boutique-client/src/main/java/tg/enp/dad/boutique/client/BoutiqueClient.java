@@ -1,13 +1,10 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package tg.enp.dad.boutique.client;
 
-import jakarta.ws.rs.ProcessingException;
-import jakarta.ws.rs.WebApplicationException;
-import java.time.LocalDate;
-import java.util.List;
-import tg.enp.dad.boutique.Categorie;
-import tg.enp.dad.boutique.Produit;
-import tg.enp.dad.boutique.client.rs.CategorieClient;
-import tg.enp.dad.boutique.client.rs.ProduitClient;
+import tg.enp.dad.boutique.client.gui.MainFrame;
 
 /**
  *
@@ -16,6 +13,7 @@ import tg.enp.dad.boutique.client.rs.ProduitClient;
 public class BoutiqueClient {
 
     public static void main(String[] args) {
-       
+        MainFrame.main(args);
+    }
 }
-}
+

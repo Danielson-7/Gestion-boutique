@@ -1,3 +1,7 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
 package tg.enp.dad.boutique.client.gui;
 
 import java.awt.BorderLayout;
@@ -32,7 +36,7 @@ public class MainFrame extends JFrame {
     private final MeteoController meteoController = new MeteoController();
 
     public MainFrame() {
-        super("Ma Boutique");
+        super("Gestion de ma boutique");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setSize(1050, 680);
         setLocationRelativeTo(null);
@@ -42,7 +46,7 @@ public class MainFrame extends JFrame {
         entete.setBackground(Color.WHITE);
         entete.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Color.GRAY));
 
-        JLabel titre = new JLabel("Ma Boutique");
+        JLabel titre = new JLabel("Ma boutique");
         titre.setFont(new Font("SansSerif", Font.BOLD, 24));
         titre.setBorder(BorderFactory.createEmptyBorder(14, 25, 14, 20));
         entete.add(titre, BorderLayout.CENTER);
@@ -63,17 +67,17 @@ public class MainFrame extends JFrame {
         AchatPanel achats = new AchatPanel();
         ProduitAchetePanel produitsAchetes = new ProduitAchetePanel();
 
-        ajouterMenu("Produits",produits, produits::rafraichir);
+        ajouterMenu("Produits", produits, produits::rafraichir);
         ajouterMenu("Catégorie", categories, categories::rafraichir);
         ajouterMenu("Clients", clients, clients::rafraichir);
         ajouterMenu("Employés", employes, employes::rafraichir);
-        ajouterMenu("Achat", achats, achats::rafraichir);
+        ajouterMenu("Achats", achats, achats::rafraichir);
         ajouterMenu("Produits Achetés", produitsAchetes, produitsAchetes::rafraichir);
 
-        // 3. Menu latéral bleu nuit
-        menu.setBackground(GuiHelper.BLEU_FONCE);
+        // 3. Menu latéral (couleur en bas)
+        menu.setBackground(new Color(135, 206, 235));
         JPanel gauche = new JPanel(new BorderLayout());
-        gauche.setBackground(GuiHelper.BLEU_FONCE);
+        gauche.setBackground(new Color(135, 206, 235));
         gauche.setPreferredSize(new Dimension(190, 0));
         gauche.add(menu, BorderLayout.NORTH);
 
@@ -113,8 +117,9 @@ public class MainFrame extends JFrame {
     private void activerBouton(JButton actif) {
         for (JButton btn : boutonsMenu) {
             boolean estActif = btn == actif;
-            btn.setBackground(estActif ? Color.WHITE : GuiHelper.BLEU_FONCE);
-            btn.setForeground(estActif ? Color.BLACK : Color.WHITE);
+            btn.setBackground(estActif ? Color.WHITE : new Color(0, 74, 153));
+            btn.setForeground(estActif ? new Color(0, 74, 153) : Color.WHITE);
+
             btn.setBorder(estActif
                     ? BorderFactory.createCompoundBorder(
                             BorderFactory.createMatteBorder(0, 5, 0, 0, Color.BLACK),
